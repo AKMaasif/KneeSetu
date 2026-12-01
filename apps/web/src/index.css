@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background: #f3efe6;
+    color: #1c2420;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0f5e59;
+    outline-offset: 2px;
+  }
+
+  :lang(hi) body {
+    font-family: "Noto Sans Devanagari", "Source Sans 3", sans-serif;
+  }
+
+  :lang(ar) body {
+    font-family: "Noto Sans Arabic", "Source Sans 3", sans-serif;
+  }
+
+  :lang(ar) h1,
+  :lang(ar) h2,
+  :lang(hi) h1,
+  :lang(hi) h2 {
+    font-family: inherit;
+  }
+}
+
+.timer {
+  width: 11.5rem;
+  height: 11.5rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+}
+
+.timer-face {
+  width: 9.2rem;
+  height: 9.2rem;
+  border-radius: 999px;
+  background: #fffdf8;
+  display: grid;
+  place-items: center;
+}
