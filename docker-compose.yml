@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kneesetu
+      POSTGRES_PASSWORD: kneesetu
+      POSTGRES_DB: kneesetu
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kneesetu -d kneesetu"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ml:
+    build: ./services/ml
+    environment:
+      WEIGHTS_PATH: /models/kl_grader.pt
+    volumes:
+      - ./services/ml/models:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
+  api:
+    build: ./services/api
+    environment:
+      DATABASE_URL: postgresql+psycopg://kneesetu:kneesetu@db:5432/kneesetu
+      ML_URL: http://ml:8001
+      JWT_SECRET: dev-only-change-me
+      SEED_DEMO: "true"
+      DATA_DIR: /data
+    volumes:
+      - uploads:/data
+    depends_on:
+      db:
+        condition: service_healthy
+      ml:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: ./apps/web
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:
